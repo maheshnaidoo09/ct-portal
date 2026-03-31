@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Consolidated Travel — Request Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<!-- EmailJS -->
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+<style>
+:root {
+  --burgundy: #1c1f3e;
+  --burgundy-dark: #13152e;
+  --burgundy-mid: #252850;
+  --burgundy-light: #EEEEF5;
+  --gold: #6B1E2B;
+  --gold-light: #F9F0F1;
+  --white: #FFFFFF;
+  --off: #F4F5F9;
+  --border: #D8DAE8;
+  --text: #13152e;
+  --muted: #6B6E88;
+  --success: #1D6B45;
+  --success-bg: #E8F5EE;
+  --warn-bg: #FDF0F0;
+  --pending-bg: #FDF6E8;
+  --pending: #8A5E00;
+  --shadow-sm: 0 1px 4px rgba(20,22,60,.06);
+  --shadow-md: 0 4px 20px rgba(20,22,60,.10);
+  --shadow-lg: 0 12px 48px rgba(20,22,60,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Jost',sans-serif;background:var(--off);color:var(--text);min-height:100vh;font-weight:400}
+
+/* ── HEADER ── */
+header{background:var(--burgundy-dark);height:66px;display:flex;align-items:center;justify-content:space-between;padding:0 40px;border-bottom:3px solid var(--gold);position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(60,20,20,.2)}
+.logo{display:flex;align-items:center;gap:14px}
+.logo-mark{width:38px;height:38px;background:var(--gold);border-radius:4px;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;color:#fff;font-size:17px;font-weight:700;letter-spacing:-1px}
+.logo-text{color:#fff;font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:600;line-height:1.15;letter-spacing:.3px}
+.logo-text small{display:block;font-family:'Jost',sans-serif;font-size:9px;font-weight:400;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,.4);margin-top:2px}
+.role-switcher{display:flex;gap:4px;background:rgba(255,255,255,.07);padding:4px;border-radius:6px}
+.role-btn{padding:6px 16px;border:none;border-radius:4px;font-family:'Jost',sans-serif;font-size:12px;font-weight:500;cursor:pointer;color:rgba(255,255,255,.5);background:transparent;transition:all .18s;letter-spacing:.5px;text-transform:uppercase}
+.role-btn.active{background:var(--gold);color:#fff;font-weight:600}
+
+/* ── TABS ── */
+.tabs{background:#fff;border-bottom:1px solid var(--border);padding:0 40px;display:flex;overflow-x:auto;box-shadow:var(--shadow-sm)}
+.tab{padding:15px 22px;font-size:12px;font-weight:500;cursor:pointer;border-bottom:2px solid transparent;color:var(--muted);transition:all .18s;white-space:nowrap;display:flex;align-items:center;gap:7px;letter-spacing:.5px;text-transform:uppercase}
+.tab.active{color:var(--burgundy);border-bottom-color:var(--burgundy)}
+.badge{background:var(--burgundy);color:#fff;font-size:10px;font-weight:600;padding:2px 6px;border-radius:10px;min-width:18px;text-align:center}
+
+/* ── LAYOUT ── */
+.container{max-width:1060px;margin:0 auto;padding:32px 24px}
+.page{display:none}.page.active{display:block}
+.page-hd{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:28px}
+.page-title{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:600;color:var(--burgundy-dark);letter-spacing:.3px}
+.page-sub{font-size:13px;color:var(--muted);margin-top:5px;font-weight:300;line-height:1.5}
+
+/* ── BUTTONS ── */
+.btn{padding:9px 22px;border-radius:5px;font-family:'Jost',sans-serif;font-size:12px;font-weight:600;cursor:pointer;border:none;transition:all .18s;letter-spacing:.5px;text-transform:uppercase}
+.btn-primary{background:var(--burgundy);color:#fff}.btn-primary:hover{background:var(--burgundy-mid);transform:translateY(-1px)}
+.btn-gold{background:var(--gold);color:var(--burgundy-dark)}.btn-gold:hover{background:#d4b87a;transform:translateY(-1px)}
+.btn-outline{background:#fff;color:var(--burgundy);border:1.5px solid var(--border)}.btn-outline:hover{border-color:var(--burgundy)}
+.btn-sm{padding:7px 14px;font-size:11px}
+.btn-success{background:var(--success);color:#fff}
+.btn-danger{background:#fff;color:var(--burgundy);border:1.5px solid var(--burgundy)}.btn-danger:hover{background:var(--warn-bg)}
+
+/* ── FORM CARD ── */
+.card{background:#fff;border-radius:10px;border:1px solid var(--border);box-shadow:var(--shadow-sm);overflow:hidden}
+.card-section{padding:26px 30px;border-bottom:1px solid var(--border)}.card-section:last-child{border-bottom:none}
+.section-tag{font-size:9px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);margin-bottom:18px;display:flex;align-items:center;gap:8px}
+.section-tag::after{content:'';flex:1;height:1px;background:var(--gold-light)}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr 1fr 1fr}.full{grid-column:1/-1}
+.field{display:flex;flex-direction:column;gap:5px}
+label{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.8px;text-transform:uppercase}
+input,select,textarea{padding:10px 13px;border:1.5px solid var(--border);border-radius:5px;font-family:'Jost',sans-serif;font-size:13px;color:var(--text);background:#fff;outline:none;transition:border-color .18s;font-weight:400}
+input:focus,select:focus,textarea:focus{border-color:var(--burgundy)}
+input::placeholder{color:#bbb;font-weight:300}
+textarea{resize:vertical;min-height:70px}
+.form-footer{padding:18px 30px;background:var(--off);border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px}
+
+/* ── SERVICE TOGGLES ── */
+.svc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.svc-toggle{border:1.5px solid var(--border);border-radius:8px;padding:14px 10px;cursor:pointer;text-align:center;transition:all .18s;background:#fff;user-select:none}
+.svc-toggle:hover{border-color:var(--burgundy-mid)}
+.svc-toggle.on{border-color:var(--burgundy);background:var(--burgundy-light)}
+.svc-toggle input{display:none}
+.svc-icon{font-size:20px;margin-bottom:6px}
+.svc-name{font-size:12px;font-weight:600;color:var(--text)}
+.svc-sub{font-size:10px;color:var(--muted);margin-top:2px}
+
+/* ── REQUEST LIST CARDS ── */
+.req-list{display:flex;flex-direction:column;gap:12px}
+.req-card{background:#fff;border-radius:10px;border:1px solid var(--border);padding:20px 24px;display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center;box-shadow:var(--shadow-sm);transition:box-shadow .18s}
+.req-card:hover{box-shadow:var(--shadow-md)}
+.req-name{font-size:15px;font-weight:600;color:var(--text)}
+.req-id{font-size:12px;color:var(--muted);font-weight:400}
+.req-route{font-size:13px;color:var(--muted);margin-top:3px}
+.req-route b{color:var(--text);font-weight:500}
+.req-tags{display:flex;gap:5px;margin-top:8px;flex-wrap:wrap}
+.tag{padding:2px 8px;border-radius:3px;font-size:10px;font-weight:600;letter-spacing:.5px;text-transform:uppercase}
+.tg-flight{background:#EAF0FF;color:#2A4ECA}
+.tg-hotel{background:#FFF0E5;color:#A84300}
+.tg-car{background:#E8F8EE;color:#1A6640}
+.tg-visa{background:#F3E8FF;color:#6A1FA8}
+.req-meta{font-size:11px;color:var(--muted);margin-top:7px;line-height:1.6}
+.req-right{display:flex;flex-direction:column;align-items:flex-end;gap:9px}
+
+/* ── STATUS ── */
+.status{padding:4px 10px;border-radius:3px;font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;white-space:nowrap}
+.s-awaiting-options{background:var(--pending-bg);color:var(--pending)}
+.s-options-sent{background:#E0F0FF;color:#005DA8}
+.s-awaiting-approval{background:#FFF0CC;color:#8A5000}
+.s-approved{background:var(--success-bg);color:var(--success)}
+.s-rejected{background:var(--warn-bg);color:var(--burgundy)}
+
+/* ── BUILDER: CATEGORY TABS ── */
+.cat-tabs{display:flex;border-bottom:2px solid var(--border);margin-bottom:22px}
+.cat-tab{padding:10px 20px;font-size:11px;font-weight:600;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;color:var(--muted);transition:all .18s;display:flex;align-items:center;gap:7px;letter-spacing:.5px;text-transform:uppercase}
+.cat-tab.active{color:var(--burgundy);border-bottom-color:var(--burgundy)}
+.cat-tab .dot{width:7px;height:7px;border-radius:50%;background:var(--border);transition:background .18s;flex-shrink:0}
+.cat-tab.filled .dot{background:var(--success)}
+
+/* ── BUILDER: PASTE BOX ── */
+.paste-area{position:relative}
+.paste-area textarea{font-family:'Courier New',monospace;font-size:12px;background:#FAFAFA;border-color:var(--border);min-height:160px;line-height:1.6;color:#333;font-weight:400}
+.paste-area textarea::placeholder{font-family:'Jost',sans-serif;color:#bbb;font-size:12px}
+.parse-btn{position:absolute;bottom:10px;right:10px}
+.parsed-preview{margin-top:16px;display:flex;flex-direction:column;gap:10px}
+.parsed-card{border:1.5px solid var(--border);border-radius:8px;overflow:hidden}
+.parsed-card-hd{background:var(--burgundy-dark);padding:10px 16px;display:flex;justify-content:space-between;align-items:center}
+.parsed-card-label{font-size:11px;font-weight:700;color:#fff;letter-spacing:.5px;text-transform:uppercase}
+.parsed-card-price{font-size:13px;font-weight:600;color:var(--gold)}
+.parsed-card-body{padding:14px 16px;display:grid;gap:10px;background:#fff}
+.parsed-flight-leg{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)}
+.parsed-flight-leg:last-child{border-bottom:none}
+.fl-badge{font-size:10px;font-weight:700;background:var(--burgundy-light);color:var(--burgundy);padding:2px 7px;border-radius:3px;letter-spacing:.5px;white-space:nowrap}
+.fl-main{flex:1}
+.fl-airline{font-size:13px;font-weight:600;color:var(--text)}
+.fl-detail{font-size:11px;color:var(--muted);margin-top:2px}
+.fl-times{text-align:right;white-space:nowrap}
+.fl-time-val{font-size:14px;font-weight:700;color:var(--text)}
+.fl-time-sep{font-size:10px;color:var(--muted);margin:0 4px}
+.edit-hint{font-size:10px;color:var(--muted);text-align:center;margin-top:8px;font-style:italic}
+
+/* ── BUILDER: MANUAL FIELDS (hotel/car) ── */
+.opt-rows{display:flex;flex-direction:column;gap:14px}
+.opt-row{border:1.5px solid var(--border);border-radius:8px;overflow:hidden}
+.opt-row-hd{background:var(--off);padding:10px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)}
+.opt-row-label{font-size:11px;font-weight:700;color:var(--burgundy);letter-spacing:.5px;text-transform:uppercase}
+.opt-row-body{padding:14px 16px;display:grid;gap:12px;background:#fff}
+
+/* ── SELECTION MODAL ── */
+.sel-category{margin-bottom:26px}
+.sel-cat-hd{display:flex;align-items:center;gap:10px;margin-bottom:12px;padding-bottom:10px;border-bottom:2px solid var(--border)}
+.sel-cat-icon{font-size:18px}
+.sel-cat-title{font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:600;color:var(--burgundy-dark)}
+.sel-cat-chosen{font-size:10px;font-weight:600;color:var(--success);margin-left:auto;background:var(--success-bg);padding:3px 8px;border-radius:3px;display:none;letter-spacing:.3px}
+.sel-cat-chosen.show{display:block}
+.sel-options{display:flex;flex-direction:column;gap:8px}
+.sel-opt{border:2px solid var(--border);border-radius:8px;padding:14px 16px;cursor:pointer;transition:all .18s;position:relative}
+.sel-opt:hover{border-color:var(--burgundy-mid);box-shadow:var(--shadow-sm)}
+.sel-opt.picked{border-color:var(--burgundy);background:var(--burgundy-light)}
+.sel-opt-inner{display:flex;align-items:flex-start;gap:12px}
+.sel-opt-check{width:20px;height:20px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:11px;transition:all .18s;flex-shrink:0;color:transparent;margin-top:1px}
+.sel-opt.picked .sel-opt-check{background:var(--burgundy);border-color:var(--burgundy);color:#fff}
+.sel-opt-label{font-size:10px;font-weight:700;color:var(--burgundy);text-transform:uppercase;letter-spacing:.8px;margin-bottom:4px}
+.sel-opt-price{font-size:15px;font-weight:700;color:var(--burgundy-dark);margin-left:auto;white-space:nowrap;font-family:'Cormorant Garamond',serif}
+
+/* Summary bar */
+.summary-bar{background:var(--burgundy-dark);border-radius:8px;padding:14px 20px;margin-bottom:22px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.sum-cat{display:flex;flex-direction:column;gap:2px;min-width:120px}
+.sum-cat-label{font-size:9px;color:rgba(255,255,255,.4);letter-spacing:1.5px;text-transform:uppercase}
+.sum-cat-val{font-size:13px;font-weight:500;color:#fff}
+.sum-cat-val.empty{color:rgba(255,255,255,.25);font-style:italic;font-weight:300}
+.sum-divider{width:1px;height:34px;background:rgba(255,255,255,.1)}
+.sum-total{margin-left:auto;text-align:right}
+.sum-total-label{font-size:9px;color:rgba(255,255,255,.4);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:2px}
+.sum-total-val{font-family:'Cormorant Garamond',serif;font-size:24px;color:var(--gold)}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:26px}
+.stat{background:#fff;border:1px solid var(--border);border-radius:8px;padding:16px 18px;border-top:3px solid var(--border)}
+.stat.s1{border-top-color:var(--burgundy)}
+.stat.s2{border-top-color:var(--pending)}
+.stat.s3{border-top-color:#005DA8}
+.stat.s4{border-top-color:#8A5000}
+.stat.s5{border-top-color:var(--success)}
+.stat-n{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:600}
+.stat-l{font-size:10px;color:var(--muted);margin-top:4px;font-weight:500;letter-spacing:.5px;text-transform:uppercase}
+
+/* ── MODAL ── */
+.overlay{display:none;position:fixed;inset:0;background:rgba(40,10,10,.55);z-index:200;align-items:center;justify-content:center;padding:16px}
+.overlay.open{display:flex}
+.modal{background:#fff;border-radius:10px;width:660px;max-width:100%;max-height:90vh;overflow-y:auto;box-shadow:var(--shadow-lg);animation:slideUp .22s ease}
+.modal-wide{width:840px}
+@keyframes slideUp{from{transform:translateY(16px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-hd{background:var(--burgundy-dark);padding:20px 26px;color:#fff;position:sticky;top:0;z-index:2;border-bottom:2px solid var(--gold)}
+.modal-title{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;letter-spacing:.3px}
+.modal-sub{font-size:11px;color:rgba(255,255,255,.45);margin-top:3px;letter-spacing:.3px}
+.modal-body{padding:24px 26px}
+.modal-row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px}
+.modal-row:last-child{border:none}
+.modal-lbl{color:var(--muted);font-weight:500}
+.modal-val{color:var(--text);font-weight:600;text-align:right;max-width:62%}
+.modal-ft{padding:16px 26px;background:var(--off);border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end;position:sticky;bottom:0;z-index:2}
+
+/* Approval blocks */
+.appr-sel-block{border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:12px}
+.appr-sel-hd{padding:9px 14px;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);background:var(--off);border-bottom:1px solid var(--border)}
+.appr-sel-body{padding:14px}
+.appr-sel-main{font-size:14px;font-weight:600;color:var(--text)}
+.appr-sel-detail{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.5}
+.appr-sel-price{font-size:15px;font-weight:700;color:var(--success);margin-top:6px;font-family:'Cormorant Garamond',serif}
+
+/* Toast */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--burgundy-dark);color:#fff;padding:13px 20px;border-radius:7px;font-size:13px;font-weight:500;box-shadow:var(--shadow-lg);z-index:999;transform:translateY(80px);transition:transform .3s cubic-bezier(.34,1.56,.64,1);display:flex;align-items:center;gap:10px;border-left:3px solid var(--gold)}
+.toast.show{transform:translateY(0)}
+
+/* Empty */
+.empty{text-align:center;padding:56px 20px;color:var(--muted)}
+.empty-icon{font-size:36px;margin-bottom:10px}
+.empty-msg{font-size:14px;font-weight:600;font-family:'Cormorant Garamond',serif}
+.empty-sub{font-size:12px;margin-top:5px;font-weight:300}
+
+/* EmailJS notice */
+.ejs-notice{background:var(--gold-light);border:1px solid var(--gold);border-radius:6px;padding:10px 14px;font-size:11px;color:var(--burgundy-dark);margin-bottom:20px;display:flex;gap:8px;align-items:flex-start;line-height:1.5}
+
+@media(max-width:720px){
+  header{padding:0 16px}.tabs{padding:0 14px}.container{padding:16px 12px}
+  .g2,.g3{grid-template-columns:1fr}.svc-grid{grid-template-columns:1fr 1fr}
+  .stats{grid-template-columns:1fr 1fr}.card-section{padding:16px 18px}
+  .summary-bar{flex-direction:column}.sum-divider{display:none}.sum-total{margin-left:0}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-mark">CT</div>
+    <div class="logo-text">Consolidated Travel<small>Request Portal</small></div>
+  </div>
+  <div class="role-switcher">
+    <button class="role-btn active" onclick="setRole('traveller',this)">Traveller</button>
+    <button class="role-btn" onclick="setRole('consultant',this)">Consultant</button>
+    <button class="role-btn" onclick="setRole('manager',this)">Manager</button>
+  </div>
+</header>
+
+<div class="tabs" id="tabs"></div>
+
+<div class="container">
+
+  <!-- ══ TRAVELLER: NEW REQUEST ══ -->
+  <div class="page" id="pg-new-request">
+    <div class="page-hd"><div>
+      <div class="page-title">New Travel Request</div>
+      <div class="page-sub">Submit your trip details — our consultants will prepare flight, hotel and car hire options for you to choose from.</div>
+    </div></div>
+    <div class="card">
+      <div class="card-section">
+        <div class="section-tag">Traveller Details</div>
+        <div class="grid g2">
+          <div class="field full"><label>Full Name and Surname as per ID / Passport</label><input id="f-name" placeholder="e.g. Sipho Bongani Dlamini"></div>
+          <div class="field"><label>South African ID / Passport Number</label><input id="f-idnum" placeholder="e.g. 9001015008087"></div>
+          <div class="field"><label>Traveller Email Address</label><input type="email" id="f-email" placeholder="e.g. sipho@company.co.za"></div>
+          <div class="field full"><label>Manager's Email Address</label><input type="email" id="f-manager-email" placeholder="e.g. manager@company.co.za"></div>
+        </div>
+      </div>
+      <div class="card-section">
+        <div class="section-tag">Trip Details</div>
+        <div class="grid g2">
+          <div class="field"><label>Origin</label><input id="f-origin" placeholder="City or IATA code (e.g. JNB)"></div>
+          <div class="field"><label>Destination</label><input id="f-dest" placeholder="City or IATA code (e.g. DUR)"></div>
+          <div class="field"><label>Departure Date</label><input type="date" id="f-depart"></div>
+          <div class="field"><label>Return Date</label><input type="date" id="f-return"></div>
+          <div class="field full"><label>Purpose of Travel</label><input id="f-purpose" placeholder="e.g. Client onboarding, Conference, Site visit"></div>
+        </div>
+      </div>
+      <div class="card-section">
+        <div class="section-tag">Services Required</div>
+        <div class="svc-grid">
+          <label class="svc-toggle" id="st-flight"><input type="checkbox" value="flight" onchange="togSvc(this,'st-flight')">
+            <div class="svc-icon">✈️</div><div class="svc-name">Flights</div><div class="svc-sub">Air tickets</div></label>
+          <label class="svc-toggle" id="st-hotel"><input type="checkbox" value="hotel" onchange="togSvc(this,'st-hotel')">
+            <div class="svc-icon">🏨</div><div class="svc-name">Hotel</div><div class="svc-sub">Accommodation</div></label>
+          <label class="svc-toggle" id="st-car"><input type="checkbox" value="car" onchange="togSvc(this,'st-car')">
+            <div class="svc-icon">🚗</div><div class="svc-name">Car Hire</div><div class="svc-sub">Vehicle rental</div></label>
+          <label class="svc-toggle" id="st-visa"><input type="checkbox" value="visa" onchange="togSvc(this,'st-visa')">
+            <div class="svc-icon">🛂</div><div class="svc-name">Visa</div><div class="svc-sub">Visa assistance</div></label>
+        </div>
+      </div>
+      <div class="card-section">
+        <div class="section-tag">Additional Notes</div>
+        <div class="grid">
+          <div class="field"><label>Travel Insurance</label>
+            <select id="f-insurance">
+              <option value="no" selected>No — not required</option>
+              <option value="yes">Yes — required</option>
+            </select>
+          </div>
+          <div class="field full"><label>Notes & Special Requirements</label>
+            <textarea id="f-notes" placeholder="Seat preferences, meal requirements, accessibility needs, special requests…"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="form-footer">
+        <button class="btn btn-outline" onclick="clearForm()">Clear</button>
+        <button class="btn btn-primary" onclick="submitRequest()">Submit Request →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ TRAVELLER: MY REQUESTS ══ -->
+  <div class="page" id="pg-my-requests">
+    <div class="page-hd"><div>
+      <div class="page-title">My Requests</div>
+      <div class="page-sub">When options are ready, select one flight, one hotel and one car hire option, then submit for manager approval.</div>
+    </div></div>
+    <div class="req-list" id="list-mine"></div>
+  </div>
+
+  <!-- ══ CONSULTANT: BUILD OPTIONS ══ -->
+  <div class="page" id="pg-build-options">
+    <div class="page-hd"><div>
+      <div class="page-title">Build Travel Options</div>
+      <div class="page-sub">Paste GDS output for flights, or complete fields manually for hotel and car hire.</div>
+    </div></div>
+    <div class="req-list" id="list-consultant"></div>
+  </div>
+
+  <!-- ══ MANAGER: APPROVALS ══ -->
+  <div class="page" id="pg-approvals">
+    <div class="page-hd"><div>
+      <div class="page-title">Pending Approvals</div>
+      <div class="page-sub">Review the traveller's selected combination and approve or reject.</div>
+    </div></div>
+    <div class="req-list" id="list-approvals"></div>
+  </div>
+
+  <!-- ══ MANAGER: ALL REQUESTS ══ -->
+  <div class="page" id="pg-all">
+    <div class="page-hd"><div>
+      <div class="page-title">All Requests</div>
+      <div class="page-sub">Full pipeline overview across all stages.</div>
+    </div></div>
+    <div class="stats" id="stats-grid"></div>
+    <div class="req-list" id="list-all"></div>
+  </div>
+
+</div>
+
+<!-- ══ BUILDER MODAL ══ -->
+<div class="overlay" id="builderOverlay">
+  <div class="modal modal-wide">
+    <div class="modal-hd">
+      <div class="modal-title" id="builder-title">Build Options</div>
+      <div class="modal-sub" id="builder-sub"></div>
+    </div>
+    <div class="modal-body">
+      <div class="cat-tabs" id="cat-tabs"></div>
+      <div id="cat-panel"></div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-outline" onclick="closeBuilder()">Cancel</button>
+      <button class="btn btn-primary" onclick="sendOptions()">Send Options to Traveller →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SELECTION MODAL ══ -->
+<div class="overlay" id="selectOverlay">
+  <div class="modal modal-wide">
+    <div class="modal-hd">
+      <div class="modal-title" id="sel-title">Choose Your Travel Options</div>
+      <div class="modal-sub">Select one option from each category below, then submit for approval.</div>
+    </div>
+    <div class="modal-body">
+      <div class="summary-bar" id="sel-summary"></div>
+      <div id="sel-body"></div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-outline" onclick="closeSelect()">Cancel</button>
+      <button class="btn btn-primary" onclick="confirmSelection()">Submit for Approval →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ APPROVAL MODAL ══ -->
+<div class="overlay" id="approvalOverlay">
+  <div class="modal">
+    <div class="modal-hd">
+      <div class="modal-title" id="appr-title">Review & Decide</div>
+      <div class="modal-sub" id="appr-sub"></div>
+    </div>
+    <div class="modal-body" id="appr-body"></div>
+    <div class="modal-ft" id="appr-ft"></div>
+  </div>
+</div>
+
+<!-- ══ VIEW MODAL ══ -->
+<div class="overlay" id="viewOverlay">
+  <div class="modal">
+    <div class="modal-hd">
+      <div class="modal-title" id="view-title">Request Details</div>
+      <div class="modal-sub" id="view-sub"></div>
+    </div>
+    <div class="modal-body" id="view-body"></div>
+    <div class="modal-ft"><button class="btn btn-outline" onclick="closeView()">Close</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span id="t-icon"></span><span id="t-msg"></span></div>
+
+<script>
+// ══════════════════════════════════════════════════════
+// EMAILJS CONFIG
+// Replace these with your actual EmailJS credentials
+// ══════════════════════════════════════════════════════
+const EJS = {
+  publicKey:  'YOUR_EMAILJS_PUBLIC_KEY',
+  serviceId:  'YOUR_EMAILJS_SERVICE_ID',
+  templateId: 'YOUR_EMAILJS_TEMPLATE_ID',
+  agentEmail: 'info@contrav.co.za'
+};
+// emailjs.init(EJS.publicKey); // Uncomment once credentials are set
+
+function sendEmail(to, subject, body) {
+  // Once EmailJS is configured, replace this with:
+  // return emailjs.send(EJS.serviceId, EJS.templateId, { to_email: to, subject, body });
+  console.log(`📧 EMAIL → ${to}\nSubject: ${subject}\n\n${body}`);
+  return Promise.resolve();
+}
+
+// ══════════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════════
+let role = 'traveller';
+let builderReqId = null;
+let activeCat = 'flight';
+let selectReqId = null;
+let approvalReqId = null;
+let tempSelections = {};
+let nextId = 4;
+
+let requests = [
+  {
+    id:'TR-001', name:'Zanele Mokoena', idnum:'8501015008087',
+    email:'zanele@company.co.za', managerEmail:'manager@company.co.za',
+    origin:'JNB', dest:'DUR', depart:'2026-03-22', ret:'2026-03-25',
+    purpose:'Client Onboarding — Durban', services:['flight','hotel','car'],
+    insurance:'no', notes:'Window seat preferred.',
+    status:'awaiting-options', submitted:'2026-03-15',
+    options:{flight:[], hotel:[], car:[]},
+    selections:{flight:null, hotel:null, car:null}, managerComment:''
+  },
+  {
+    id:'TR-002', name:'Tendai Sibanda', idnum:'9203045008083',
+    email:'tendai@company.co.za', managerEmail:'manager@company.co.za',
+    origin:'DBN', dest:'JNB', depart:'2026-03-20', ret:'2026-03-21',
+    purpose:'Quarterly Finance Review', services:['flight'],
+    insurance:'no', notes:'',
+    status:'options-sent', submitted:'2026-03-12',
+    options:{
+      flight:[
+        {
+          label:'Option A',
+          legs:[
+            {dir:'Outbound',airline:'FlySafair',flightNo:'FA 412',date:'20MAR',route:'DBN/JNB',dep:'06:00',arr:'07:25',class:'Economy'},
+            {dir:'Return',airline:'FlySafair',flightNo:'FA 289',date:'21MAR',route:'JNB/DBN',dep:'17:45',arr:'18:55',class:'Economy'}
+          ],
+          farePerPerson:1320, serviceFee:150, inclusions:'', rawText:''
+        },
+        {
+          label:'Option B',
+          legs:[
+            {dir:'Outbound',airline:'Kulula',flightNo:'MN 322',date:'20MAR',route:'DBN/JNB',dep:'08:15',arr:'09:40',class:'Economy'},
+            {dir:'Return',airline:'Kulula',flightNo:'MN 325',date:'21MAR',route:'JNB/DBN',dep:'18:05',arr:'19:20',class:'Economy'}
+          ],
+          farePerPerson:1480, serviceFee:150, inclusions:'', rawText:''
+        },
+        {
+          label:'Option C',
+          legs:[
+            {dir:'Outbound',airline:'SAA',flightNo:'SA 535',date:'20MAR',route:'DBN/JNB',dep:'08:35',arr:'09:45',class:'Economy'},
+            {dir:'Return',airline:'SAA',flightNo:'SA 578',date:'21MAR',route:'JNB/DBN',dep:'18:40',arr:'19:50',class:'Economy'}
+          ],
+          farePerPerson:1695, serviceFee:150, inclusions:'', rawText:''
+        }
+      ],
+      hotel:[], car:[]
+    },
+    selections:{flight:null, hotel:null, car:null}, managerComment:''
+  },
+  {
+    id:'TR-003', name:'Priya Govender', idnum:'PA8823441',
+    email:'priya@company.co.za', managerEmail:'director@company.co.za',
+    origin:'JNB', dest:'LHR', depart:'2026-04-05', ret:'2026-04-12',
+    purpose:'IATA Global Travel Summit', services:['flight','hotel'],
+    insurance:'yes', notes:'Business class preferred.',
+    status:'awaiting-approval', submitted:'2026-03-16',
+    options:{
+      flight:[
+        {label:'Option A',legs:[{dir:'Outbound',airline:'British Airways',flightNo:'BA 57',date:'05APR',route:'JNB/LHR',dep:'20:05',arr:'06:10+1',class:'Business'},{dir:'Return',airline:'British Airways',flightNo:'BA 58',date:'12APR',route:'LHR/JNB',dep:'09:45',arr:'21:55',class:'Business'}],farePerPerson:18500,serviceFee:250,inclusions:'',rawText:''},
+        {label:'Option B',legs:[{dir:'Outbound',airline:'Emirates',flightNo:'EK 762',date:'05APR',route:'JNB/LHR',dep:'21:35',arr:'08:45+1',class:'Business'},{dir:'Return',airline:'Emirates',flightNo:'EK 761',date:'12APR',route:'LHR/JNB',dep:'14:20',arr:'00:35+1',class:'Business'}],farePerPerson:16800,serviceFee:250,inclusions:'',rawText:''},
+        {label:'Option C',legs:[{dir:'Outbound',airline:'Qatar Airways',flightNo:'QR 1367',date:'05APR',route:'JNB/LHR',dep:'23:00',arr:'10:20+1',class:'Business'},{dir:'Return',airline:'Qatar Airways',flightNo:'QR 1368',date:'12APR',route:'LHR/JNB',dep:'21:55',arr:'12:10+1',class:'Business'}],farePerPerson:17200,serviceFee:250,inclusions:'',rawText:''}
+      ],
+      hotel:[
+        {label:'Option A',name:'Hilton London Heathrow',checkIn:'05 APR',checkOut:'12 APR',ratePerNight:1800,mealPlan:'Bed & Breakfast',bookingFee:148},
+        {label:'Option B',name:'Novotel London West',checkIn:'05 APR',checkOut:'12 APR',ratePerNight:1500,mealPlan:'Room Only',bookingFee:148},
+        {label:'Option C',name:'Park Inn by Radisson',checkIn:'05 APR',checkOut:'12 APR',ratePerNight:1250,mealPlan:'Bed & Breakfast',bookingFee:148}
+      ],
+      car:[]
+    },
+    selections:{flight:1, hotel:0, car:null}, managerComment:''
+  }
+];
+
+// ══════════════════════════════════════════════════════
+// TABS / ROLE
+// ══════════════════════════════════════════════════════
+const tabCfg = {
+  traveller:[
+    {id:'new-request',   label:'New Request',       page:'pg-new-request'},
+    {id:'my-requests',   label:'My Requests',        page:'pg-my-requests',   badge:'mine'}
+  ],
+  consultant:[
+    {id:'build-options', label:'Build Options',      page:'pg-build-options', badge:'consultant'}
+  ],
+  manager:[
+    {id:'approvals',     label:'Pending Approvals',  page:'pg-approvals',     badge:'approvals'},
+    {id:'all',           label:'All Requests',        page:'pg-all'}
+  ]
+};
+
+function setRole(r, btn) {
+  role = r;
+  document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderTabs();
+  const f = tabCfg[r][0];
+  showPage(f.page, f.id);
+}
+
+function renderTabs() {
+  document.getElementById('tabs').innerHTML = tabCfg[role].map(t => `
+    <div class="tab" id="tab-${t.id}" onclick="showPage('${t.page}','${t.id}')">
+      ${t.label}${t.badge ? `<span class="badge" id="badge-${t.badge}">0</span>` : ''}
+    </div>`).join('');
+  updateBadges();
+}
+
+function showPage(pageId, tabId) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  const pg = document.getElementById(pageId), tb = document.getElementById('tab-' + tabId);
+  if (pg) pg.classList.add('active');
+  if (tb) tb.classList.add('active');
+  if (pageId === 'pg-my-requests')   renderMine();
+  if (pageId === 'pg-build-options') renderConsultant();
+  if (pageId === 'pg-approvals')     renderApprovals();
+  if (pageId === 'pg-all')           renderAll();
+}
+
+function updateBadges() {
+  const s = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+  s('badge-mine',       requests.length);
+  s('badge-consultant', requests.filter(r => r.status === 'awaiting-options').length);
+  s('badge-approvals',  requests.filter(r => r.status === 'awaiting-approval').length);
+}
+
+// ══════════════════════════════════════════════════════
+// FORM
+// ══════════════════════════════════════════════════════
+function togSvc(cb, id) { document.getElementById(id).classList.toggle('on', cb.checked); }
+function getSvcs() { return [...document.querySelectorAll('.svc-toggle input:checked')].map(i => i.value); }
+function gv(id) { return (document.getElementById(id) || {}).value?.trim() || ''; }
+
+function clearForm() {
+  ['f-name','f-idnum','f-email','f-manager-email','f-origin','f-dest','f-depart','f-return','f-purpose','f-notes'].forEach(id => {
+    const e = document.getElementById(id); if (e) e.value = '';
+  });
+  document.getElementById('f-insurance').value = 'no';
+  document.querySelectorAll('.svc-toggle input').forEach(cb => { cb.checked = false; cb.closest('.svc-toggle').classList.remove('on'); });
+}
+
+function submitRequest() {
+  const name = gv('f-name'), idnum = gv('f-idnum'), email = gv('f-email'),
+        origin = gv('f-origin'), dest = gv('f-dest'), depart = gv('f-depart'), svcs = getSvcs();
+  if (!name || !idnum || !email || !origin || !dest || !depart || !svcs.length) {
+    toast('⚠️', 'Please complete all required fields and select at least one service.'); return;
+  }
+  const id = 'TR-' + String(nextId++).padStart(3, '0');
+  const req = {
+    id, name, idnum, email, managerEmail: gv('f-manager-email'),
+    origin: origin.toUpperCase(), dest: dest.toUpperCase(), depart, ret: gv('f-return'),
+    purpose: gv('f-purpose'), services: svcs,
+    insurance: gv('f-insurance'), notes: gv('f-notes'),
+    status: 'awaiting-options',
+    submitted: new Date().toISOString().split('T')[0],
+    options: { flight: [], hotel: [], car: [] },
+    selections: { flight: null, hotel: null, car: null }, managerComment: ''
+  };
+  requests.push(req);
+  clearForm(); updateBadges();
+
+  // Email notifications
+  const body = `Dear ${name},\n\nYour travel request ${id} has been received.\n\nRoute: ${req.origin} → ${req.dest}\nDate: ${req.depart}${req.ret ? ' – ' + req.ret : ''}\nPurpose: ${req.purpose}\n\nOur consultants will prepare your options shortly.\n\nKind regards,\nConsolidated Travel`;
+  sendEmail(email, `Travel Request ${id} Received — Consolidated Travel`, body);
+  sendEmail(EJS.agentEmail, `New Travel Request ${id} — ${name}`, `New request received from ${name}.\n\nRoute: ${req.origin} → ${req.dest}\nDate: ${req.depart}\nServices: ${svcs.join(', ')}\nEmail: ${email}\n\nPlease log into the portal to build options.`);
+
+  toast('✅', `Request ${id} submitted — you and our team have been notified.`);
+  showPage('pg-my-requests', 'my-requests');
+}
+
+// ══════════════════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════════════════
+const statusMeta = {
+  'awaiting-options':  ['s-awaiting-options','⏳ Awaiting Options'],
+  'options-sent':      ['s-options-sent','📋 Options Ready'],
+  'awaiting-approval': ['s-awaiting-approval','🔎 Awaiting Approval'],
+  'approved':          ['s-approved','✅ Approved'],
+  'rejected':          ['s-rejected','❌ Rejected']
+};
+function sBadge(s) { const [c, l] = statusMeta[s] || ['', s]; return `<span class="status ${c}">${l}</span>`; }
+
+const svcMap = { flight:['tg-flight','✈ Flight'], hotel:['tg-hotel','🏨 Hotel'], car:['tg-car','🚗 Car'], visa:['tg-visa','🛂 Visa'] };
+function svcTags(svcs) { return svcs.map(s => { const [c,l] = svcMap[s]||['','']; return `<span class="tag ${c}">${l}</span>`; }).join(''); }
+
+function emptyHTML(icon, msg, sub) {
+  return `<div class="empty"><div class="empty-icon">${icon}</div><div class="empty-msg">${msg}</div><div class="empty-sub">${sub}</div></div>`;
+}
+
+function reqCard(req, actions = '') {
+  return `<div class="req-card">
+    <div>
+      <div class="req-name">${req.name} <span class="req-id">· ${req.id}</span></div>
+      <div class="req-route"><b>${req.origin}</b> → <b>${req.dest}</b> &nbsp;·&nbsp; ${req.depart}${req.ret ? ' – ' + req.ret : ''}</div>
+      <div class="req-tags">${svcTags(req.services)}</div>
+      <div class="req-meta">${req.purpose} · Submitted ${req.submitted}${req.managerComment ? '<br>💬 ' + req.managerComment : ''}</div>
+    </div>
+    <div class="req-right">
+      ${sBadge(req.status)}
+      ${actions}
+      <button class="btn btn-outline btn-sm" onclick="openView('${req.id}')">Details</button>
+    </div>
+  </div>`;
+}
+
+// ══════════════════════════════════════════════════════
+// TRAVELLER: MY REQUESTS
+// ══════════════════════════════════════════════════════
+function renderMine() {
+  const el = document.getElementById('list-mine');
+  if (!requests.length) { el.innerHTML = emptyHTML('📋', 'No requests yet', 'Submit your first travel request above.'); return; }
+  el.innerHTML = requests.map(r => {
+    const actions = r.status === 'options-sent'
+      ? `<button class="btn btn-primary btn-sm" onclick="openSelect('${r.id}')">View &amp; Select Options</button>` : '';
+    return reqCard(r, actions);
+  }).join('');
+}
+
+// ══════════════════════════════════════════════════════
+// CONSULTANT: BUILD OPTIONS
+// ══════════════════════════════════════════════════════
+function renderConsultant() {
+  const el = document.getElementById('list-consultant');
+  const pending = requests.filter(r => r.status === 'awaiting-options');
+  if (!pending.length) { el.innerHTML = emptyHTML('✅', 'All done!', 'No requests awaiting options.'); return; }
+  el.innerHTML = pending.map(r => reqCard(r, `<button class="btn btn-gold btn-sm" onclick="openBuilder('${r.id}')">Build Options</button>`)).join('');
+}
+
+// ── Category definitions ──
+const catDef = [
+  { key:'flight', icon:'✈️', label:'Flights',  svc:'flight' },
+  { key:'hotel',  icon:'🏨', label:'Hotels',   svc:'hotel'  },
+  { key:'car',    icon:'🚗', label:'Car Hire', svc:'car'    }
+];
+
+function openBuilder(id) {
+  builderReqId = id;
+  const req = requests.find(r => r.id === id);
+  if (!req.options) req.options = { flight: [], hotel: [], car: [] };
+  document.getElementById('builder-title').textContent = `Build Options — ${req.id}`;
+  document.getElementById('builder-sub').textContent   = `${req.name} · ${req.origin} → ${req.dest} · ${req.depart}`;
+  const avail = catDef.filter(c => req.services.includes(c.svc));
+  activeCat = avail[0]?.key || 'flight';
+  renderCatTabs(avail, req);
+  renderCatPanel(activeCat, req);
+  document.getElementById('builderOverlay').classList.add('open');
+}
+
+function renderCatTabs(avail, req) {
+  document.getElementById('cat-tabs').innerHTML = avail.map(c => {
+    const filled = req.options?.[c.key]?.length > 0;
+    return `<div class="cat-tab ${c.key === activeCat ? 'active' : ''} ${filled ? 'filled' : ''}" id="ctab-${c.key}" onclick="switchCat('${c.key}')">
+      <span class="dot"></span>${c.icon} ${c.label}
+    </div>`;
+  }).join('');
+}
+
+function switchCat(key) {
+  saveCurrent();
+  activeCat = key;
+  const req = requests.find(r => r.id === builderReqId);
+  const avail = catDef.filter(c => req.services.includes(c.svc));
+  renderCatTabs(avail, req);
+  renderCatPanel(key, req);
+}
+
+function renderCatPanel(cat, req) {
+  const panel = document.getElementById('cat-panel');
+  if (cat === 'flight') panel.innerHTML = renderFlightPanel(req);
+  if (cat === 'hotel')  panel.innerHTML = renderHotelPanel(req);
+  if (cat === 'car')    panel.innerHTML = renderCarPanel(req);
+}
+
+// ── FLIGHT: PASTE + PARSE ──
+function renderFlightPanel(req) {
+  const existing = req.options?.flight || [];
+  let previewHTML = existing.length ? renderParsedFlights(existing) : '';
+  return `
+    <div style="margin-bottom:6px;font-size:12px;color:var(--muted);line-height:1.6">
+      Paste your GDS output or formatted quote below. The system will extract up to 3 return pair options automatically.
+    </div>
+    <div class="paste-area">
+      <textarea id="gds-paste" placeholder="Paste GDS or formatted flight quote here…\n\ne.g.\nOPTION 1: SAFAIR\nFA 412 25MAR JNB/DUR 0825 0935\nFA 289 26MAR DUR/JNB 1745 1855\nECONOMY CLASS FARE WITH TAXES R2199.82 PER PERSON\n\nOPTION 2: SAA\n...">${existing.length ? existing.map(o => o.rawText || '').join('\n\n') : ''}</textarea>
+      <button class="btn btn-primary btn-sm parse-btn" onclick="parseFlights()">Parse Options →</button>
+    </div>
+    <div id="flight-preview">${previewHTML}</div>
+    <div style="margin-top:16px">
+      <div class="section-tag" style="font-size:9px;margin-bottom:10px">Service Fee</div>
+      <div class="grid g2">
+        <div class="field"><label>Service Fee per Person (ZAR)</label><input type="number" id="fl-svcfee" placeholder="e.g. 150" value="${existing[0]?.serviceFee || ''}"></div>
+        <div class="field"><label>Inclusions / Notes</label><input id="fl-inclusions" placeholder="e.g. Checked baggage included" value="${existing[0]?.inclusions || ''}"></div>
+      </div>
+    </div>`;
+}
+
+function parseFlights() {
+  const raw = document.getElementById('gds-paste').value;
+  if (!raw.trim()) { toast('⚠️', 'Please paste your GDS or flight quote text first.'); return; }
+  const parsed = parseGDSText(raw);
+  if (!parsed.length) { toast('⚠️', 'Could not detect flight options. Please check the format and try again.'); return; }
+  // Store raw text
+  parsed.forEach(o => o.rawText = raw);
+  const req = requests.find(r => r.id === builderReqId);
+  const svcFee = parseFloat(document.getElementById('fl-svcfee')?.value) || 0;
+  const incl   = document.getElementById('fl-inclusions')?.value || '';
+  parsed.forEach(o => { o.serviceFee = svcFee; o.inclusions = incl; });
+  req.options.flight = parsed;
+  document.getElementById('flight-preview').innerHTML = renderParsedFlights(parsed);
+  toast('✅', `${parsed.length} option${parsed.length > 1 ? 's' : ''} parsed successfully. Review below.`);
+}
+
+function parseGDSText(raw) {
+  const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
+  const options = [];
+  let current = null;
+
+  // Patterns
+  const optionStart  = /OPTION\s*(\d+)/i;
+  const flightLineA  = /^([A-Z]{2})\s+(\d{2,4})\s+\w*\s*(\d{1,2}[A-Z]{3})\s+([A-Z]{3}[\/\-][A-Z]{3}|[A-Z ]+\/[A-Z ]+)\s+(\d{4})\s+(\d{4})/;
+  const flightLineB  = /([A-Z]{2})\s+(\d{2,4})\s+\d+\s*([A-Z]\s+)(\d{1,2}[A-Z]{3})\s+[A-Z]{3}[A-Z]{3}\s+[A-Z]{2}\d+\s+(\d{4})\s+(\d{4})/;
+  const farePattern  = /R\s*([\d,]+\.?\d*)\s*(?:PER PERSON|PP)?/i;
+  const dirPattern   = /(?:FLIGHT|FLT)?\s*([A-Z\s]+TO[A-Z\s]+|[A-Z]{3}[\s\/][A-Z]{3})/i;
+
+  // GDS airline codes
+  const airlineCodes = {
+    FA:'FlySafair', SA:'South African Airways', MN:'Kulula', GE:'Lift',
+    BA:'British Airways', EK:'Emirates', QR:'Qatar Airways', FR:'Ryanair',
+    LH:'Lufthansa', KQ:'Kenya Airways', ET:'Ethiopian Airlines'
+  };
+
+  const labels = ['Option A','Option B','Option C','Option D'];
+  let optIdx = 0;
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+
+    // Detect option start
+    if (optionStart.test(line)) {
+      if (current) options.push(current);
+      current = { label: labels[optIdx++] || `Option ${optIdx}`, legs: [], farePerPerson: 0, serviceFee: 0, inclusions: '', rawText: '' };
+      continue;
+    }
+
+    // If no explicit OPTION header, auto-create based on fare lines
+    if (!current) {
+      current = { label: labels[optIdx++] || `Option ${optIdx}`, legs: [], farePerPerson: 0, serviceFee: 0, inclusions: '', rawText: '' };
+    }
+
+    // Match flight line format A: FA 412 25MAR JNB/DUR 0825 0935
+    let m = line.match(flightLineA);
+    if (m) {
+      const code = m[1], num = m[2], date = m[3], route = m[4].replace(/\s+/g,''), dep = m[5], arr = m[6];
+      const airline = airlineCodes[code] || code;
+      const dir = current.legs.length === 0 ? 'Outbound' : 'Return';
+      current.legs.push({ dir, airline, flightNo: `${code} ${num}`, date, route, dep: dep.replace(/(\d{2})(\d{2})/, '$1:$2'), arr: arr.replace(/(\d{2})(\d{2})/, '$1:$2'), class: 'Economy' });
+      continue;
+    }
+
+    // Match GDS cryptic format: 1 . SA 535 G 25MAR JNBDUR HK2 0835 0945
+    const gdsLine = line.match(/^\d+\s*\.\s*([A-Z]{2})\s+(\d{2,4})\s+[A-Z]\s+(\d{1,2}[A-Z]{3})\s+([A-Z]{6})\s+\w+\s+(\d{4})\s+(\d{4})/);
+    if (gdsLine) {
+      const code = gdsLine[1], num = gdsLine[2], date = gdsLine[3];
+      const routeRaw = gdsLine[4];
+      const route = routeRaw.slice(0,3) + '/' + routeRaw.slice(3);
+      const dep = gdsLine[5], arr = gdsLine[6];
+      const airline = airlineCodes[code] || code;
+      const dir = current.legs.length === 0 ? 'Outbound' : 'Return';
+      current.legs.push({ dir, airline, flightNo: `${code} ${num}`, date, route, dep: dep.replace(/(\d{2})(\d{2})/, '$1:$2'), arr: arr.replace(/(\d{2})(\d{2})/, '$1:$2'), class: 'Economy' });
+      continue;
+    }
+
+    // One-way format: FA 391 01APR DUR/JNB 1925 2035 – R1145.65 PP
+    const owLine = line.match(/([A-Z]{2})\s+(\d{2,4})\s+(\d{1,2}[A-Z]{3})\s+([A-Z]{3}\/[A-Z]{3})\s+(\d{4})\s+(\d{4})\s*[–\-]\s*R\s*([\d,]+\.?\d*)/);
+    if (owLine) {
+      if (current && current.legs.length >= 2) { options.push(current); current = { label: labels[optIdx++] || `Option ${optIdx}`, legs: [], farePerPerson: 0, serviceFee: 0, inclusions: '', rawText: '' }; }
+      const code = owLine[1], num = owLine[2], date = owLine[3], route = owLine[4], dep = owLine[5], arr = owLine[6], fare = parseFloat(owLine[7].replace(',', ''));
+      const airline = airlineCodes[code] || code;
+      const dir = current.legs.length === 0 ? 'Outbound' : 'Return';
+      current.legs.push({ dir, airline, flightNo: `${code} ${num}`, date, route, dep: dep.replace(/(\d{2})(\d{2})/, '$1:$2'), arr: arr.replace(/(\d{2})(\d{2})/, '$1:$2'), class: 'Economy' });
+      current.farePerPerson = fare;
+      options.push(current);
+      current = { label: labels[optIdx++] || `Option ${optIdx}`, legs: [], farePerPerson: 0, serviceFee: 0, inclusions: '', rawText: '' };
+      continue;
+    }
+
+    // Detect fare line
+    const fareM = line.match(farePattern);
+    if (fareM && current) {
+      current.farePerPerson = parseFloat(fareM[1].replace(',', ''));
+      // A fare line usually closes an option if next line is another OPTION
+      const nextLine = lines[i + 1] || '';
+      if (optionStart.test(nextLine) || i === lines.length - 1) {
+        if (current.legs.length) { options.push(current); current = null; optIdx++; }
+      }
+      continue;
+    }
+
+    // Detect class
+    if (/BUSINESS/i.test(line) && current?.legs?.length) current.legs.forEach(l => l.class = 'Business');
+    if (/FIRST CLASS/i.test(line) && current?.legs?.length) current.legs.forEach(l => l.class = 'First Class');
+    if (/ECONOMY PLUS/i.test(line) && current?.legs?.length) current.legs.forEach(l => l.class = 'Economy Plus');
+
+    // Inclusions
+    if (/(CHECKED BAG|PRIORITY BOARDING|BAGGAGE)/i.test(line) && current) {
+      current.inclusions = (current.inclusions ? current.inclusions + ', ' : '') + line.replace(/–|-/g, '').trim();
+    }
+  }
+
+  if (current && current.legs.length) options.push(current);
+  return options.slice(0, 3);
+}
+
+function renderParsedFlights(opts) {
+  if (!opts.length) return '';
+  return `<div class="parsed-preview">${opts.map((opt, i) => `
+    <div class="parsed-card">
+      <div class="parsed-card-hd">
+        <div class="parsed-card-label">${opt.label}</div>
+        <div class="parsed-card-price">${opt.farePerPerson ? 'R ' + opt.farePerPerson.toLocaleString() + ' pp' : '—'}</div>
+      </div>
+      <div class="parsed-card-body">
+        ${opt.legs.map(leg => `
+          <div class="parsed-flight-leg">
+            <span class="fl-badge">${leg.dir}</span>
+            <div class="fl-main">
+              <div class="fl-airline">${leg.airline} <span style="color:var(--muted);font-weight:400">${leg.flightNo}</span></div>
+              <div class="fl-detail">${leg.date} · ${leg.route} · ${leg.class}</div>
+            </div>
+            <div class="fl-times">
+              <span class="fl-time-val">${leg.dep}</span>
+              <span class="fl-time-sep">→</span>
+              <span class="fl-time-val">${leg.arr}</span>
+            </div>
+          </div>`).join('')}
+        ${opt.inclusions ? `<div style="font-size:11px;color:var(--muted);border-top:1px solid var(--border);padding-top:8px">📦 ${opt.inclusions}</div>` : ''}
+      </div>
+    </div>`).join('')}
+    <div class="edit-hint">Review options above. If anything needs correcting, edit the pasted text and re-parse.</div>
+  </div>`;
+}
+
+// ── HOTEL: MANUAL ──
+function renderHotelPanel(req) {
+  const ex = req.options?.hotel || [];
+  let html = `<div class="opt-rows">`;
+  for (let i = 0; i < 3; i++) {
+    const e = ex[i] || {};
+    html += `<div class="opt-row">
+      <div class="opt-row-hd"><div class="opt-row-label">🏨 Option ${['A','B','C'][i]}</div></div>
+      <div class="opt-row-body g3 grid">
+        <div class="field full"><label>Hotel Name</label><input id="ht-${i}-name" value="${e.name||''}" placeholder="e.g. The Birchwood Hotel"></div>
+        <div class="field"><label>Check In</label><input id="ht-${i}-checkin" value="${e.checkIn||''}" placeholder="e.g. 01 APR"></div>
+        <div class="field"><label>Check Out</label><input id="ht-${i}-checkout" value="${e.checkOut||''}" placeholder="e.g. 06 APR"></div>
+        <div class="field"><label>Rate per Night (ZAR)</label><input type="number" id="ht-${i}-rate" value="${e.ratePerNight||''}" placeholder="e.g. 1900"></div>
+        <div class="field"><label>Meal Plan</label><input id="ht-${i}-meal" value="${e.mealPlan||''}" placeholder="e.g. Bed and Breakfast"></div>
+        <div class="field"><label>Agent Booking Fee (ZAR)</label><input type="number" id="ht-${i}-fee" value="${e.bookingFee||''}" placeholder="e.g. 148.20"></div>
+      </div>
+    </div>`;
+  }
+  html += `</div>`;
+  return html;
+}
+
+function readHotelPanel() {
+  return [0,1,2].map(i => {
+    const g = id => (document.getElementById(id)?.value || '').trim();
+    const gn = id => parseFloat(document.getElementById(id)?.value) || 0;
+    if (!g(`ht-${i}-name`) && !gn(`ht-${i}-rate`)) return null;
+    return { label: `Option ${['A','B','C'][i]}`, name: g(`ht-${i}-name`), checkIn: g(`ht-${i}-checkin`), checkOut: g(`ht-${i}-checkout`), ratePerNight: gn(`ht-${i}-rate`), mealPlan: g(`ht-${i}-meal`), bookingFee: gn(`ht-${i}-fee`) };
+  }).filter(Boolean);
+}
+
+// ── CAR HIRE: MANUAL ──
+function renderCarPanel(req) {
+  const ex = req.options?.car || [];
+  let html = `<div class="opt-rows">`;
+  for (let i = 0; i < 3; i++) {
+    const e = ex[i] || {};
+    html += `<div class="opt-row">
+      <div class="opt-row-hd"><div class="opt-row-label">🚗 Option ${['A','B','C'][i]}</div></div>
+      <div class="opt-row-body g2 grid">
+        <div class="field"><label>Supplier</label><input id="cr-${i}-supplier" value="${e.supplier||''}" placeholder="e.g. Hertz"></div>
+        <div class="field"><label>Car Group & Description</label><input id="cr-${i}-desc" value="${e.desc||''}" placeholder="e.g. Group U: Toyota Starlet or Similar Automatic"></div>
+        <div class="field"><label>Pick Up Date</label><input id="cr-${i}-pickup" value="${e.pickUp||''}" placeholder="e.g. 01 APR"></div>
+        <div class="field"><label>Drop Off Date</label><input id="cr-${i}-dropoff" value="${e.dropOff||''}" placeholder="e.g. 06 APR"></div>
+        <div class="field"><label>Rate per Day (ZAR)</label><input type="number" id="cr-${i}-rate" value="${e.ratePerDay||''}" placeholder="e.g. 585"></div>
+        <div class="field"><label>KM Allowance</label><input id="cr-${i}-km" value="${e.kmAllowance||''}" placeholder="e.g. 100km free, R4.20/km thereafter"></div>
+      </div>
+    </div>`;
+  }
+  html += `</div>`;
+  return html;
+}
+
+function readCarPanel() {
+  return [0,1,2].map(i => {
+    const g = id => (document.getElementById(id)?.value || '').trim();
+    const gn = id => parseFloat(document.getElementById(id)?.value) || 0;
+    if (!g(`cr-${i}-supplier`) && !gn(`cr-${i}-rate`)) return null;
+    return { label: `Option ${['A','B','C'][i]}`, supplier: g(`cr-${i}-supplier`), desc: g(`cr-${i}-desc`), pickUp: g(`cr-${i}-pickup`), dropOff: g(`cr-${i}-dropoff`), ratePerDay: gn(`cr-${i}-rate`), kmAllowance: g(`cr-${i}-km`) };
+  }).filter(Boolean);
+}
+
+function saveCurrent() {
+  const req = requests.find(r => r.id === builderReqId);
+  if (!req) return;
+  if (activeCat === 'hotel') req.options.hotel = readHotelPanel();
+  if (activeCat === 'car')   req.options.car   = readCarPanel();
+  if (activeCat === 'flight') {
+    const svcFee = parseFloat(document.getElementById('fl-svcfee')?.value) || 0;
+    const incl   = document.getElementById('fl-inclusions')?.value || '';
+    req.options.flight.forEach(o => { o.serviceFee = svcFee; o.inclusions = incl; });
+  }
+}
+
+function sendOptions() {
+  saveCurrent();
+  const req = requests.find(r => r.id === builderReqId);
+  const avail = catDef.filter(c => req.services.includes(c.svc));
+  const missing = avail.filter(c => !req.options?.[c.key]?.length);
+  if (missing.length) { toast('⚠️', `Please add at least one option for: ${missing.map(c => c.label).join(', ')}`); return; }
+  req.status = 'options-sent';
+  closeBuilder(); updateBadges(); renderConsultant();
+
+  // Email traveller
+  sendEmail(req.email,
+    `Your Travel Options Are Ready — ${req.id}`,
+    `Dear ${req.name},\n\nYour travel options for ${req.origin} → ${req.dest} (${req.depart}) are ready.\n\nPlease log into the portal to view and select your preferred options.\n\nKind regards,\nConsolidated Travel`
+  );
+  toast('📋', `Options sent to ${req.name}.`);
+}
+
+function closeBuilder() { document.getElementById('builderOverlay').classList.remove('open'); }
+
+// ══════════════════════════════════════════════════════
+// TRAVELLER: SELECT OPTIONS
+// ══════════════════════════════════════════════════════
+function openSelect(id) {
+  selectReqId = id;
+  const req = requests.find(r => r.id === id);
+  tempSelections = { flight: req.selections.flight, hotel: req.selections.hotel, car: req.selections.car };
+  document.getElementById('sel-title').textContent = `${req.id} — Choose Your Options`;
+  renderSelBody(req);
+  renderSelSummary(req);
+  document.getElementById('selectOverlay').classList.add('open');
+}
+
+function renderSelBody(req) {
+  const avail = catDef.filter(c => req.services.includes(c.svc) && req.options?.[c.key]?.length);
+  document.getElementById('sel-body').innerHTML = avail.map(c => {
+    const opts = req.options[c.key];
+    const sel  = tempSelections[c.key];
+    return `<div class="sel-category">
+      <div class="sel-cat-hd">
+        <span class="sel-cat-icon">${c.icon}</span>
+        <span class="sel-cat-title">${c.label}</span>
+        <span class="sel-cat-chosen ${sel !== null && sel !== undefined ? 'show' : ''}" id="sel-chosen-${c.key}">✓ Option ${['A','B','C'][sel]} chosen</span>
+      </div>
+      <div class="sel-options">${opts.map((opt, idx) => selOptHTML(c.key, opt, idx, sel === idx)).join('')}</div>
+    </div>`;
+  }).join('');
+}
+
+function selOptHTML(cat, opt, idx, picked) {
+  const label = 'Option ' + ['A','B','C'][idx];
+  let detail = '';
+  let price = 0;
+
+  if (cat === 'flight') {
+    price = opt.farePerPerson + (opt.serviceFee || 0);
+    detail = opt.legs.map(leg =>
+      `<div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--border)">
+        <span style="font-size:10px;background:var(--burgundy-light);color:var(--burgundy);padding:2px 6px;border-radius:3px;font-weight:700;white-space:nowrap">${leg.dir}</span>
+        <span style="font-size:12px;font-weight:600">${leg.airline}</span>
+        <span style="font-size:11px;color:var(--muted)">${leg.flightNo} · ${leg.date} · ${leg.class}</span>
+        <span style="margin-left:auto;font-size:12px;font-weight:600">${leg.dep} → ${leg.arr}</span>
+      </div>`
+    ).join('');
+    if (opt.serviceFee) detail += `<div style="font-size:10px;color:var(--muted);margin-top:4px">Incl. service fee: R ${opt.serviceFee.toLocaleString()}</div>`;
+    if (opt.inclusions) detail += `<div style="font-size:10px;color:var(--muted)">📦 ${opt.inclusions}</div>`;
+  } else if (cat === 'hotel') {
+    price = opt.ratePerNight + (opt.bookingFee || 0);
+    detail = `<div style="font-size:13px;font-weight:600;margin-bottom:4px">${opt.name}</div>
+      <div style="font-size:11px;color:var(--muted);line-height:1.7">Check in: ${opt.checkIn} · Check out: ${opt.checkOut}<br>${opt.mealPlan}${opt.bookingFee ? ' · Booking fee: R ' + opt.bookingFee.toLocaleString() : ''}</div>`;
+  } else if (cat === 'car') {
+    price = opt.ratePerDay;
+    detail = `<div style="font-size:13px;font-weight:600;margin-bottom:4px">${opt.supplier}</div>
+      <div style="font-size:11px;color:var(--muted);line-height:1.7">${opt.desc}<br>Pick up: ${opt.pickUp} · Drop off: ${opt.dropOff}<br>${opt.kmAllowance}</div>`;
+  }
+
+  const priceLabel = cat === 'flight' ? 'R ' + price.toLocaleString() + ' pp' : cat === 'hotel' ? 'R ' + price.toLocaleString() + ' /night' : 'R ' + price.toLocaleString() + ' /day';
+
+  return `<div class="sel-opt ${picked ? 'picked' : ''}" id="sopt-${cat}-${idx}" onclick="pickOpt('${cat}',${idx})">
+    <div class="sel-opt-inner">
+      <div class="sel-opt-check">${picked ? '✓' : ''}</div>
+      <div style="flex:1">
+        <div class="sel-opt-label">${label}</div>
+        ${detail}
+      </div>
+      <div class="sel-opt-price">${priceLabel}</div>
+    </div>
+  </div>`;
+}
+
+function pickOpt(cat, idx) {
+  const req = requests.find(r => r.id === selectReqId);
+  (req.options?.[cat] || []).forEach((_, i) => {
+    const el = document.getElementById(`sopt-${cat}-${i}`);
+    if (el) { el.classList.remove('picked'); el.querySelector('.sel-opt-check').textContent = ''; }
+  });
+  const el = document.getElementById(`sopt-${cat}-${idx}`);
+  if (el) { el.classList.add('picked'); el.querySelector('.sel-opt-check').textContent = '✓'; }
+  tempSelections[cat] = idx;
+  const lbl = document.getElementById(`sel-chosen-${cat}`);
+  if (lbl) { lbl.textContent = `✓ Option ${['A','B','C'][idx]} chosen`; lbl.classList.add('show'); }
+  renderSelSummary(req);
+}
+
+function renderSelSummary(req) {
+  const avail = catDef.filter(c => req.services.includes(c.svc) && req.options?.[c.key]?.length);
+  let total = 0;
+  const parts = avail.map(c => {
+    const idx = tempSelections[c.key];
+    const opt = (idx !== null && idx !== undefined) ? req.options[c.key][idx] : null;
+    let val = null, price = 0;
+    if (opt) {
+      if (c.key === 'flight') { val = opt.legs?.[0]?.airline || opt.label; price = opt.farePerPerson + (opt.serviceFee || 0); }
+      if (c.key === 'hotel')  { val = opt.name; price = opt.ratePerNight + (opt.bookingFee || 0); }
+      if (c.key === 'car')    { val = opt.supplier; price = opt.ratePerDay; }
+      total += price;
+    }
+    return `<div class="sum-cat">
+      <div class="sum-cat-label">${c.icon} ${c.label}</div>
+      <div class="sum-cat-val ${!val ? 'empty' : ''}">${val || 'Not selected'}</div>
+    </div>`;
+  });
+  const inner = parts.join('<div class="sum-divider"></div>') +
+    `<div class="sum-total"><div class="sum-total-label">Estimated Total</div><div class="sum-total-val">R ${total.toLocaleString()}</div></div>`;
+  document.getElementById('sel-summary').innerHTML = inner;
+}
+
+function confirmSelection() {
+  const req = requests.find(r => r.id === selectReqId);
+  const avail = catDef.filter(c => req.services.includes(c.svc) && req.options?.[c.key]?.length);
+  const missing = avail.filter(c => tempSelections[c.key] === null || tempSelections[c.key] === undefined);
+  if (missing.length) { toast('⚠️', `Please select an option for: ${missing.map(c => c.label).join(', ')}`); return; }
+  req.selections = { ...tempSelections };
+  req.status = 'awaiting-approval';
+  closeSelect(); updateBadges(); renderMine();
+
+  // Email notifications
+  const selDesc = avail.map(c => {
+    const opt = req.options[c.key][tempSelections[c.key]];
+    return `${c.label}: ${opt.legs?.[0]?.airline || opt.name || opt.supplier} (${opt.label})`;
+  }).join('\n');
+  sendEmail(EJS.agentEmail, `Selection Made — ${req.id} — ${req.name}`,
+    `${req.name} has made their travel selection for ${req.id}.\n\n${selDesc}\n\nPlease notify the manager at ${req.managerEmail} for approval.`);
+  sendEmail(req.managerEmail, `Travel Approval Required — ${req.id} — ${req.name}`,
+    `Dear Manager,\n\n${req.name} has selected their travel options for ${req.origin} → ${req.dest} (${req.depart}) and requires your approval.\n\n${selDesc}\n\nPlease log into the portal to review and approve or reject.\n\nKind regards,\nConsolidated Travel`);
+
+  toast('✅', 'Your selections have been submitted for manager approval.');
+}
+
+function closeSelect() { document.getElementById('selectOverlay').classList.remove('open'); }
+
+// ══════════════════════════════════════════════════════
+// MANAGER: APPROVALS
+// ══════════════════════════════════════════════════════
+function renderApprovals() {
+  const el = document.getElementById('list-approvals');
+  const pending = requests.filter(r => r.status === 'awaiting-approval');
+  if (!pending.length) { el.innerHTML = emptyHTML('✅', 'All clear!', 'No requests awaiting approval.'); return; }
+  el.innerHTML = pending.map(r => reqCard(r, `<button class="btn btn-success btn-sm" onclick="openApproval('${r.id}')">Review &amp; Decide</button>`)).join('');
+}
+
+function openApproval(id) {
+  approvalReqId = id;
+  const req = requests.find(r => r.id === id);
+  document.getElementById('appr-title').textContent = `Approve — ${req.id}`;
+  document.getElementById('appr-sub').textContent   = `${req.name} · ${req.origin} → ${req.dest} · ${req.depart}`;
+
+  const avail = catDef.filter(c => req.services.includes(c.svc) && req.options?.[c.key]?.length);
+  let total = 0;
+
+  const blocks = avail.map(c => {
+    const idx = req.selections?.[c.key];
+    const opt = (idx !== null && idx !== undefined) ? req.options[c.key][idx] : null;
+    if (!opt) return '';
+    let main = '', detail = '', price = 0;
+    if (c.key === 'flight') {
+      price = opt.farePerPerson + (opt.serviceFee || 0);
+      main = opt.legs?.map(l => `${l.airline} ${l.flightNo} · ${l.dir} · ${l.date} · ${l.dep}–${l.arr}`).join('<br>') || '';
+      detail = `${opt.legs?.[0]?.class || ''} · Fare: R ${opt.farePerPerson.toLocaleString()} pp${opt.serviceFee ? ' + R ' + opt.serviceFee.toLocaleString() + ' service fee' : ''}`;
+    } else if (c.key === 'hotel') {
+      price = opt.ratePerNight + (opt.bookingFee || 0);
+      main = opt.name;
+      detail = `${opt.checkIn} – ${opt.checkOut} · ${opt.mealPlan} · R ${opt.ratePerNight.toLocaleString()}/night${opt.bookingFee ? ' + R ' + opt.bookingFee.toLocaleString() + ' booking fee' : ''}`;
+    } else if (c.key === 'car') {
+      price = opt.ratePerDay;
+      main = `${opt.supplier} — ${opt.desc}`;
+      detail = `${opt.pickUp} – ${opt.dropOff} · R ${opt.ratePerDay.toLocaleString()}/day · ${opt.kmAllowance}`;
+    }
+    total += price;
+    return `<div class="appr-sel-block">
+      <div class="appr-sel-hd">${c.icon} ${c.label} — ${opt.label}</div>
+      <div class="appr-sel-body">
+        <div class="appr-sel-main">${main}</div>
+        <div class="appr-sel-detail">${detail}</div>
+        <div class="appr-sel-price">R ${price.toLocaleString()}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('appr-body').innerHTML = `
+    <div class="modal-row"><span class="modal-lbl">Traveller</span><span class="modal-val">${req.name}</span></div>
+    <div class="modal-row"><span class="modal-lbl">Route</span><span class="modal-val">${req.origin} → ${req.dest}</span></div>
+    <div class="modal-row"><span class="modal-lbl">Dates</span><span class="modal-val">${req.depart}${req.ret ? ' – ' + req.ret : ''}</span></div>
+    <div class="modal-row" style="margin-bottom:16px"><span class="modal-lbl">Purpose</span><span class="modal-val">${req.purpose}</span></div>
+    <div style="font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin:16px 0 10px">Traveller's Selection</div>
+    ${blocks}
+    <div style="background:var(--burgundy-dark);border-radius:6px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;margin-top:12px;border-left:3px solid var(--gold)">
+      <div style="font-size:10px;color:rgba(255,255,255,.5);letter-spacing:1.5px;text-transform:uppercase">Total Estimated Cost</div>
+      <div style="font-family:'Cormorant Garamond',serif;font-size:24px;color:var(--gold)">R ${total.toLocaleString()}</div>
+    </div>
+    <div style="margin-top:16px">
+      <label style="display:block;margin-bottom:6px">Comment (optional)</label>
+      <textarea id="appr-comment" placeholder="Notes for the traveller or travel team…" style="width:100%"></textarea>
+    </div>`;
+
+  document.getElementById('appr-ft').innerHTML = `
+    <button class="btn btn-outline" onclick="closeApproval()">Cancel</button>
+    <button class="btn btn-danger btn-sm" onclick="finalise('rejected')">✕ Reject</button>
+    <button class="btn btn-success btn-sm" onclick="finalise('approved')">✓ Approve</button>`;
+
+  document.getElementById('approvalOverlay').classList.add('open');
+}
+
+function finalise(status) {
+  const req = requests.find(r => r.id === approvalReqId);
+  req.status = status;
+  req.managerComment = (document.getElementById('appr-comment')?.value || '').trim();
+  closeApproval(); updateBadges(); renderApprovals();
+
+  // Email notifications
+  const outcome = status === 'approved' ? 'approved ✅' : 'rejected ❌';
+  const comment = req.managerComment ? `\n\nManager's comment: "${req.managerComment}"` : '';
+  sendEmail(req.email, `Your Travel Request ${req.id} Has Been ${status.charAt(0).toUpperCase() + status.slice(1)}`,
+    `Dear ${req.name},\n\nYour travel request ${req.id} (${req.origin} → ${req.dest}, ${req.depart}) has been ${outcome}.${comment}\n\nKind regards,\nConsolidated Travel`);
+  sendEmail(EJS.agentEmail, `Request ${req.id} ${status.charAt(0).toUpperCase() + status.slice(1)} — ${req.name}`,
+    `Travel request ${req.id} for ${req.name} has been ${outcome}.${comment}\n\nPlease proceed accordingly.`);
+
+  toast(status === 'approved' ? '✅' : '❌', `Request ${req.id} has been ${status}.`);
+}
+
+function closeApproval() { document.getElementById('approvalOverlay').classList.remove('open'); }
+
+// ══════════════════════════════════════════════════════
+// ALL REQUESTS
+// ══════════════════════════════════════════════════════
+function renderAll() {
+  const cnt = {
+    t: requests.length,
+    wo: requests.filter(r => r.status === 'awaiting-options').length,
+    os: requests.filter(r => r.status === 'options-sent').length,
+    wa: requests.filter(r => r.status === 'awaiting-approval').length,
+    ap: requests.filter(r => r.status === 'approved').length
+  };
+  document.getElementById('stats-grid').innerHTML = `
+    <div class="stat s1"><div class="stat-n" style="color:var(--burgundy)">${cnt.t}</div><div class="stat-l">Total</div></div>
+    <div class="stat s2"><div class="stat-n" style="color:var(--pending)">${cnt.wo}</div><div class="stat-l">Awaiting Options</div></div>
+    <div class="stat s3"><div class="stat-n" style="color:#005DA8">${cnt.os}</div><div class="stat-l">Options Sent</div></div>
+    <div class="stat s4"><div class="stat-n" style="color:#8A5000">${cnt.wa}</div><div class="stat-l">Awaiting Approval</div></div>
+    <div class="stat s5"><div class="stat-n" style="color:var(--success)">${cnt.ap}</div><div class="stat-l">Approved</div></div>`;
+  const el = document.getElementById('list-all');
+  el.innerHTML = requests.length ? requests.map(r => reqCard(r)).join('') : emptyHTML('📂', 'No requests', 'Nothing in the system yet.');
+}
+
+// ══════════════════════════════════════════════════════
+// VIEW DETAILS
+// ══════════════════════════════════════════════════════
+function openView(id) {
+  const req = requests.find(r => r.id === id);
+  document.getElementById('view-title').textContent = `Request ${req.id}`;
+  document.getElementById('view-sub').innerHTML = sBadge(req.status);
+  const rows = [
+    ['Traveller', req.name], ['ID / Passport', req.idnum || '—'],
+    ['Email', req.email || '—'], ['Manager Email', req.managerEmail || '—'],
+    ['Route', `${req.origin} → ${req.dest}`],
+    ['Dates', `${req.depart}${req.ret ? ' – ' + req.ret : ''}`],
+    ['Purpose', req.purpose], ['Services', req.services.join(', ')],
+    ['Insurance', req.insurance === 'yes' ? 'Required' : 'Not required'],
+    ['Notes', req.notes || '—'],
+  ];
+  if (['awaiting-approval','approved','rejected'].includes(req.status)) {
+    catDef.filter(c => req.services.includes(c.svc) && req.options?.[c.key]?.length).forEach(c => {
+      const idx = req.selections?.[c.key];
+      const opt = (idx !== null && idx !== undefined) ? req.options[c.key][idx] : null;
+      if (opt) rows.push([`${c.icon} ${c.label}`, `${opt.label}: ${opt.legs?.[0]?.airline || opt.name || opt.supplier}`]);
+    });
+  }
+  if (req.managerComment) rows.push(['Manager Comment', req.managerComment]);
+  document.getElementById('view-body').innerHTML = rows.map(([l, v]) =>
+    `<div class="modal-row"><span class="modal-lbl">${l}</span><span class="modal-val">${v}</span></div>`
+  ).join('');
+  document.getElementById('viewOverlay').classList.add('open');
+}
+function closeView() { document.getElementById('viewOverlay').classList.remove('open'); }
+
+// ══════════════════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════════════════
+function toast(icon, msg) {
+  document.getElementById('t-icon').textContent = icon;
+  document.getElementById('t-msg').textContent  = msg;
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3800);
+}
+
+// Close overlays on backdrop click
+['builderOverlay','selectOverlay','approvalOverlay','viewOverlay'].forEach(id => {
+  document.getElementById(id).addEventListener('click', e => { if (e.target.id === id) e.target.classList.remove('open'); });
+});
+
+// ══════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════
+renderTabs();
+showPage('pg-new-request', 'new-request');
+</script>
+</body>
+</html>
